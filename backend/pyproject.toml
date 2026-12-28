@@ -1,0 +1,24 @@
+[project]
+name = "bike-trip-backend"
+version = "0.1.0"
+description = "FastAPI backend for the bike trip app"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi[standard]==0.170.0",
+    "pwdlib[argon2]>=0.4.2",
+    "sqlalchemy>=2.1.10",
+]
+
+[dependency-groups]
+dev = ["pytest==9.2.0"]
+
+[tool.uv]
+package = false
+# The project is in OneDrive, where uv's default hard links can fail.
+link-mode = "copy"
+# Trust the certificates Windows trusts, as pip does (needed behind some antivirus or proxies).
+system-certs = true
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
