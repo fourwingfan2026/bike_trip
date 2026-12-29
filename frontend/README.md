@@ -1,6 +1,6 @@
 # frontend
 
-An Expo (React Native) app that shows "Hello World 👋" on web, Android and iOS. The screen is defined in `App.tsx`.
+An Expo (React Native) app for web, Android and iOS with a login screen: Google, Apple (iOS only) and phone sign-up with a one-time code. Screens are in `src/app/`.
 
 ## Requirements
 
@@ -60,12 +60,33 @@ Press `w`, or go to http://localhost:8081.
 
 To pick a specific simulator, press `Shift+I` instead of `i`.
 
-## What to check
+## Sign-in setup
 
-- "Hello World 👋" appears in the middle of the screen.
-- Change the text in `App.tsx` and save. The screen should update without a restart.
+With no settings, the app runs in **demo mode** (development only): the one-time code is shown on screen, no text message is sent, and no sign-in is checked.
 
-The gear button on the phone screens is Expo Go's developer menu, not part of the app.
+For real sign-in, copy `.env.example` to `.env.local` and fill it in.
+
+| Sign-in | Needs |
+| --- | --- |
+| Google on web | A Web OAuth client, with the page address (such as `http://localhost:8081`) as both an authorised JavaScript origin and a redirect URI |
+| Google on Android | Web and Android OAuth clients (package name and SHA-1), and a development build |
+| Google on iOS | Web and iOS OAuth clients, and a development build |
+| Apple (iOS) | An Apple Developer Program membership for builds. It can be tried in Expo Go without one |
+
+`com.example.biketrip` in `app.json` is a placeholder. Change it before creating OAuth clients.
+
+A development build is made with `npx expo run:ios` or `npx expo run:android`. Google sign-in does not work in Expo Go. Because the app uses Sign in with Apple, any iOS development build (simulator included) needs an Apple signing certificate from a paid developer account.
+
+### Using the backend
+
+Start the server (see [the backend README](../backend/README.md)), then set `EXPO_PUBLIC_API_URL` in `.env.local`:
+
+| Running on | Address |
+| --- | --- |
+| Web or iOS simulator | `http://localhost:8000` |
+| Android emulator | `http://10.0.2.2:8000` |
+
+The login is kept in memory only, so closing or reloading the app logs you out.
 
 ## Typecheck
 
@@ -85,7 +106,7 @@ npx tsc --noEmit
 
 ## Native projects
 
-The app runs in Expo Go, so there are no `android/` or `ios/` folders to open in Android Studio or Xcode. To generate them:
+The app (apart from native Google sign-in) runs in Expo Go, so there are no `android/` or `ios/` folders to open in Android Studio or Xcode. To generate them:
 
 ```bash
 npx expo prebuild
