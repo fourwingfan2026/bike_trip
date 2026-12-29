@@ -5,8 +5,11 @@ description = "FastAPI backend for the bike trip app"
 requires-python = ">=3.12"
 dependencies = [
     "fastapi[standard]==0.170.0",
+    "httpx>=0.29.0",
     "pwdlib[argon2]>=0.4.2",
+    "pyjwt[crypto]>=2.15.1",
     "sqlalchemy>=2.1.10",
+    "truststore>=0.10.5",
 ]
 
 [dependency-groups]

@@ -41,9 +41,9 @@ class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    full_name: str
-    email: str
-    phone: str
+    full_name: str | None
+    email: str | None
+    phone: str | None
     created_at: datetime
 
 
@@ -56,3 +56,29 @@ class LoginResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
+
+
+# Codes are texted, so the number needs its country code.
+VerifiedPhone = Annotated[
+    str,
+    StringConstraints(pattern=r"^\+[1-9][0-9]{9,14}$"),
+    BeforeValidator(remove_phone_separators),
+]
+
+
+class OtpRequest(BaseModel):
+    phone: VerifiedPhone = Field(examples=["+919876543210"])
+
+
+class OtpVerifyRequest(OtpRequest):
+    code: str = Field(pattern=r"^[0-9]{6}$", examples=["123456"])
+
+
+class GoogleLoginRequest(BaseModel):
+    id_token: str = Field(max_length=4096)
+
+
+class AppleLoginRequest(BaseModel):
+    identity_token: str = Field(max_length=4096)
+    nonce: str = Field(min_length=1, max_length=128)
+    full_name: str = Field(default="", max_length=200)
