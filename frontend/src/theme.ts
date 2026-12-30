@@ -6,4 +6,5 @@ export const colors = {
   mutedText: '#57534E',
   border: '#A8A29E',
   error: '#B91C1C',
+  card: '#F5F5F4',
 };

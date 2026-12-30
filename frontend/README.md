@@ -47,6 +47,8 @@ EXPO_PUBLIC_API_URL=http://192.168.1.5:8000
 | `src/components/` | Shared buttons, fields and form layout |
 | `src/api.ts` | Calls to the backend |
 | `src/session.tsx` | Who is logged in, and the saved token |
+| `src/vehicle-catalog.ts` | Brand and model suggestions |
+| `src/reminders.ts` | Service reminder notifications, and when they arrive |
 | `src/theme.ts` | Colours |
 
 ## Checks

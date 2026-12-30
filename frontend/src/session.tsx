@@ -10,6 +10,7 @@ import {
 } from 'react';
 
 import * as api from '@/api';
+import { updateReminders } from '@/reminders';
 
 const TOKEN_KEY = 'session-token';
 
@@ -26,6 +27,8 @@ type SessionContextValue = {
   logIn: (email: string, password: string) => Promise<void>;
   signUp: (details: api.SignupDetails) => Promise<void>;
   logOut: () => Promise<void>;
+  /** Make a request as the logged-in user. Logs out if the login has expired. */
+  withToken: <T>(send: (token: string) => Promise<T>) => Promise<T>;
 };
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -60,6 +63,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
     restoreSession().then(setSession);
   }, []);
 
+  useEffect(() => {
+    // However the user was logged out, this phone should stop reminding them.
+    if (session.status === 'loggedOut') updateReminders([]);
+  }, [session.status]);
+
   const retry = useCallback(() => {
     setSession({ status: 'loading' });
     restoreSession().then(setSession);
@@ -91,9 +99,26 @@ export function SessionProvider({ children }: PropsWithChildren) {
     api.logout(session.token).catch(() => {});
   }, [session]);
 
+  const token = session.status === 'loggedIn' ? session.token : null;
+  const withToken = useCallback(
+    async <T,>(send: (token: string) => Promise<T>) => {
+      if (!token) throw new Error('Please log in again.');
+      try {
+        return await send(token);
+      } catch (error) {
+        if (error instanceof api.ApiError && error.status === 401) {
+          await SecureStore.deleteItemAsync(TOKEN_KEY);
+          setSession({ status: 'loggedOut' });
+        }
+        throw error;
+      }
+    },
+    [token],
+  );
+
   const value = useMemo(
-    () => ({ session, retry, logIn, signUp, logOut }),
-    [session, retry, logIn, signUp, logOut],
+    () => ({ session, retry, logIn, signUp, logOut, withToken }),
+    [session, retry, logIn, signUp, logOut, withToken],
   );
   return <SessionContext value={value}>{children}</SessionContext>;
 }

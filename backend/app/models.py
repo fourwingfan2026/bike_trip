@@ -1,4 +1,4 @@
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 from sqlalchemy import DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -46,3 +46,44 @@ class UserSession(Base):
     expires_at: Mapped[datetime] = mapped_column(UtcDateTime)
 
     user: Mapped[User] = relationship()
+
+
+class Vehicle(Base):
+    __tablename__ = "vehicles"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    vehicle_type: Mapped[str] = mapped_column(String(10))
+    brand: Mapped[str] = mapped_column(String(50))
+    model: Mapped[str] = mapped_column(String(50))
+    year: Mapped[int | None]
+    registration_number: Mapped[str | None] = mapped_column(String(15))
+    current_km: Mapped[int]
+    service_every_km: Mapped[int]
+    service_every_days: Mapped[int]
+    # Where the reminder counts from until the first service is recorded.
+    start_km: Mapped[int]
+    start_date: Mapped[date]
+    created_at: Mapped[datetime] = mapped_column(
+        UtcDateTime, default=lambda: datetime.now(UTC)
+    )
+
+    services: Mapped[list["ServiceRecord"]] = relationship(
+        cascade="all, delete-orphan",
+        order_by="(ServiceRecord.service_date.desc(), ServiceRecord.km.desc())",
+    )
+
+
+class ServiceRecord(Base):
+    __tablename__ = "service_records"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    vehicle_id: Mapped[int] = mapped_column(ForeignKey("vehicles.id"), index=True)
+    service_date: Mapped[date]
+    km: Mapped[int]
+    work_done: Mapped[str] = mapped_column(String(1000))
+    workshop: Mapped[str | None] = mapped_column(String(100))
+    cost: Mapped[int | None]
+    created_at: Mapped[datetime] = mapped_column(
+        UtcDateTime, default=lambda: datetime.now(UTC)
+    )

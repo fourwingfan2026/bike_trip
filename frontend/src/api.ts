@@ -57,15 +57,15 @@ function errorMessage(status: number, body: any): string {
   if (typeof body?.detail === 'string') {
     return body.detail;
   }
-  const field = body?.detail?.[0]?.loc?.[1] as keyof SignupDetails | undefined;
-  return (
-    (status === 422 && field && FIELD_ERRORS[field]) ||
-    'Something went wrong. Please try again.'
-  );
+  if (status === 422) {
+    const field = body?.detail?.[0]?.loc?.[1] as keyof SignupDetails | undefined;
+    return (field && FIELD_ERRORS[field]) || 'Some details are not valid. Check them and try again.';
+  }
+  return 'Something went wrong. Please try again.';
 }
 
-async function request<T>(
-  method: 'GET' | 'POST',
+export async function request<T>(
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
   path: string,
   options: { body?: object; token?: string } = {},
 ): Promise<T> {
