@@ -18,6 +18,8 @@ This creates `.venv` and installs the exact versions in `uv.lock`.
 uv run fastapi dev app/main.py
 ```
 
+To let a phone on the same Wi-Fi connect, add `--host 0.0.0.0`.
+
 - API docs: http://127.0.0.1:8000/docs
 - Health check: http://127.0.0.1:8000/health
 
