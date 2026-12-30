@@ -18,6 +18,8 @@ This creates `.venv` and installs the exact versions in `uv.lock`.
 uv run fastapi dev app/main.py
 ```
 
+To let a phone on the same Wi-Fi connect, add `--host 0.0.0.0`.
+
 - API docs: http://127.0.0.1:8000/docs
 - Health check: http://127.0.0.1:8000/health
 
@@ -33,6 +35,19 @@ uv run fastapi dev app/main.py
 Send the token as `Authorization: Bearer <token>`. In `/docs`, click **Authorize** and paste it.
 
 A login ends on logout or after 30 days without use. To make an endpoint need login, add a `user: CurrentUser` parameter (from `app/dependencies.py`).
+
+## Vehicles and services
+
+Bikes and cars share the same endpoints. All of them need login, and users only see their own vehicles.
+
+| Endpoint | Job |
+| --- | --- |
+| `POST /vehicles`, `GET /vehicles` | Add a vehicle, list mine with service status |
+| `GET`, `PATCH`, `DELETE /vehicles/{id}` | View, edit (including km) or delete a vehicle |
+| `POST /vehicles/{id}/services`, `GET /vehicles/{id}/services` | Add a service, see the history |
+| `PATCH`, `DELETE /vehicles/{id}/services/{service_id}` | Correct or delete a service |
+
+A service is due by km or by days, whichever comes first, counted from the latest service. The rules are in `app/service_schedule.py`. Dates use Indian time, and costs are in whole rupees.
 
 ## Test
 

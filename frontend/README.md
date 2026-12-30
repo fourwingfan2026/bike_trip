@@ -1,94 +1,69 @@
-# frontend
+# Bike Trip app
 
-An Expo (React Native) app that shows "Hello World 👋" on web, Android and iOS. The screen is defined in `App.tsx`.
-
-## Requirements
-
-- Node.js and npm
-- For Android: Android Studio with at least one virtual device
-- For iOS (macOS only): Xcode with an iOS simulator runtime
-
-Tested on macOS with Node 26, Expo SDK 58 and Xcode 27.3.
-
-## Setup
+An Expo (React Native) app for Android and iOS. It uses the API in `../backend`.
 
 Run all commands from this folder.
 
+## Setup
+
 ```bash
 npm install
-npx expo start
-
 ```
 
-Leave that terminal open. It serves the app to every platform, and you choose one with a key press:
+## Run on your phone
 
-| Key | Opens          |
-| --- | -------------- |
-| `w` | Web browser    |
-| `a` | Android emulator |
-| `i` | iOS simulator  |
-
-Press `Ctrl+C` to stop the server.
-
-## Web
-
-Press `w`, or go to http://localhost:8081.
-
-## Android emulator
-
-1. Start an emulator first. In Android Studio, open **Device Manager** and press the play button next to a device.
-
-   Or from the terminal:
+1. Connect the phone and the computer to the same Wi-Fi.
+2. Start the backend so the phone can reach it, from the `backend` folder:
 
    ```bash
-   ~/Library/Android/sdk/emulator/emulator -list-avds
-   ~/Library/Android/sdk/emulator/emulator -avd <name-from-the-list>
+   uv run fastapi dev app/main.py --host 0.0.0.0
    ```
 
-2. Wait until the Android home screen appears.
-3. In the Expo terminal, press `a`. The first run installs Expo Go on the emulator, which takes a few minutes.
-4. If Expo Go shows its home screen instead of the app, tap **frontend** under **Development servers**.
-
-## iOS simulator
-
-1. In the Expo terminal, press `i`. The first run installs Expo Go on the simulator.
-2. If you don't see the simulator window, open it from Xcode. In Xcode 27 the app is called **Device Hub**:
+3. In a second terminal, start the app from this folder:
 
    ```bash
-   open /Applications/Xcode.app/Contents/Applications/DeviceHub.app
+   npx expo start
    ```
 
-To pick a specific simulator, press `Shift+I` instead of `i`.
+4. **Android:** install Expo Go from the Play Store and scan the QR code with it.
 
-## What to check
+   **iPhone:** Expo Go needs extra setup. See the [Expo guide](https://docs.expo.dev/get-started/set-up-your-environment/).
 
-- "Hello World 👋" appears in the middle of the screen.
-- Change the text in `App.tsx` and save. The screen should update without a restart.
+To use an Android emulator instead, press `a` in the Expo terminal.
 
-The gear button on the phone screens is Expo Go's developer menu, not part of the app.
+## Backend address
 
-## Typecheck
+In development, the app uses port 8000 on the computer that runs `npx expo start`. To use another address, such as when running Expo with `--tunnel`, create `.env.local` and restart Expo:
+
+```
+EXPO_PUBLIC_API_URL=http://192.168.1.5:8000
+```
+
+## Code
+
+| Path | Contents |
+| --- | --- |
+| `src/app/` | Screens, one file each (Expo Router) |
+| `src/components/` | Shared buttons, fields and form layout |
+| `src/api.ts` | Calls to the backend |
+| `src/session.tsx` | Who is logged in, and the saved token |
+| `src/vehicle-catalog.ts` | Brand and model suggestions |
+| `src/reminders.ts` | Service reminder notifications, and when they arrive |
+| `src/theme.ts` | Colours |
+
+## Checks
 
 ```bash
 npx tsc --noEmit
+npx expo lint
 ```
 
 ## Troubleshooting
 
 | Problem | What to try |
 | --- | --- |
-| Android screen is black | The display may be asleep. Press the emulator's power button. |
-| Android emulator doesn't boot in time | Start it from Device Manager first, then press `a`. |
-| Port 8081 is in use | Stop the other server, or accept the port Expo offers and use that in the web address. |
-| Changes don't show | Press `r` in the Expo terminal to reload. |
+| The phone can't load the app | Check both devices are on the same Wi-Fi, and that the firewall allows Node.js. |
+| "Can't connect" in the app | Open `http://<computer address>:8000/health` in the phone's browser. If it fails, check the backend was started with `--host 0.0.0.0` and that the firewall allows Python. |
+| Wrong Expo Go version | Install the SDK 58 version from https://expo.dev/go. |
+| Changes don't show | Press `r` in the Expo terminal. |
 | Stale or odd errors | Run `npx expo start --clear`. |
-
-## Native projects
-
-The app runs in Expo Go, so there are no `android/` or `ios/` folders to open in Android Studio or Xcode. To generate them:
-
-```bash
-npx expo prebuild
-```
-
-Configure native settings in `app.json` rather than editing the generated folders.
