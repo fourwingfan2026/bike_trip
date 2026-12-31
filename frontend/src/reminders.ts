@@ -97,13 +97,14 @@ async function replaceReminders(vehicles: Vehicle[]): Promise<void> {
   if (vehicles.length === 0) return;
 
   if (Platform.OS === 'android') {
-    // Android needs a channel before it can ask for permission.
+    // Android wants a channel before asking for permission. Creating it fails on
+    // some phones, but reminders then arrive on the package's fallback channel.
     await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
       name: 'Service reminders',
       // The lint rule can't see how the package exports this, but it exists.
       // eslint-disable-next-line import/namespace
       importance: Notifications.AndroidImportance.DEFAULT,
-    });
+    }).catch((error) => console.warn('Could not create the reminder channel', error));
   }
   if (!(await isAllowed())) return;
 
