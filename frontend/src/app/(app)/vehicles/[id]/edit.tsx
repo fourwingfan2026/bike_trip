@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 
 import { LoadState } from '@/components/load-state';
 import { VehicleForm } from '@/components/vehicle-form';
-import { confirmDelete } from '@/confirm-delete';
+import { confirm } from '@/confirm';
 import { useSession } from '@/session';
 import { useLoad } from '@/use-load';
 import { deleteVehicle, getVehicle, updateVehicle, type VehicleDetails } from '@/vehicles';
@@ -25,9 +25,10 @@ export default function EditVehicleScreen() {
   }
 
   function remove() {
-    confirmDelete(
+    confirm(
       `Delete ${vehicle!.brand} ${vehicle!.model}?`,
       'Its whole service history will be deleted too.',
+      'Delete',
       async () => {
         await withToken((token) => deleteVehicle(token, id));
         router.dismissTo('/');

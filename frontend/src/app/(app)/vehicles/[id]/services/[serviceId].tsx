@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 
 import { LoadState } from '@/components/load-state';
 import { ServiceForm } from '@/components/service-form';
-import { confirmDelete } from '@/confirm-delete';
+import { confirm } from '@/confirm';
 import { useSession } from '@/session';
 import { useLoad } from '@/use-load';
 import { deleteService, listServices, updateService, type ServiceDetails } from '@/vehicles';
@@ -28,7 +28,7 @@ export default function EditServiceScreen() {
   }
 
   function remove() {
-    confirmDelete('Delete this service?', "This can't be undone.", async () => {
+    confirm('Delete this service?', "This can't be undone.", 'Delete', async () => {
       await withToken((token) => deleteService(token, id, serviceId));
       router.back();
     });

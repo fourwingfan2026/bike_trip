@@ -7,6 +7,7 @@ from sqlalchemy.orm import selectinload
 from app.dependencies import CurrentUser, DbSession
 from app.models import ServiceRecord, Vehicle
 from app.service_schedule import get_service_status, today_in_india
+from app.trip_rides import remove_vehicle_from_trips
 from app.vehicle_schemas import (
     ServiceCreate,
     ServiceResponse,
@@ -117,6 +118,7 @@ def update_vehicle(
 @router.delete("/{vehicle_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_vehicle(vehicle: OwnVehicle, db: DbSession) -> None:
     """Delete a vehicle and its whole service history."""
+    remove_vehicle_from_trips(db, vehicle)
     db.delete(vehicle)
     db.commit()
 

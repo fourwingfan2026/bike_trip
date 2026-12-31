@@ -22,6 +22,16 @@ export const formatDate = (value: string) =>
     year: 'numeric',
   });
 
+export const formatDateTime = (value: Date) =>
+  value.toLocaleString('en-IN', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
 /** Reads a whole number typed by the user, or null if it isn't one. */
 export function parseWholeNumber(text: string): number | null {
   const digits = text.replace(/[\s,]/g, '');

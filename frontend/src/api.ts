@@ -65,7 +65,7 @@ function errorMessage(status: number, body: any): string {
 }
 
 export async function request<T>(
-  method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+  method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE',
   path: string,
   options: { body?: object; token?: string } = {},
 ): Promise<T> {

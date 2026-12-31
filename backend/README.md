@@ -49,6 +49,27 @@ Bikes and cars share the same endpoints. All of them need login, and users only 
 
 A service is due by km or by days, whichever comes first, counted from the latest service. The rules are in `app/service_schedule.py`. Dates use Indian time, and costs are in whole rupees.
 
+## Trips
+
+People join a trip with its invite code. Each member brings a vehicle or is a passenger.
+
+| Endpoint | Job | Who |
+| --- | --- | --- |
+| `POST /trips`, `GET /trips` | Create a trip, list mine | Anyone logged in |
+| `POST /trips/join` | Join with an invite code | Anyone logged in |
+| `GET /trips/{id}` | See the trip and its members | Members |
+| `PATCH /trips/{id}` | Edit | Organiser |
+| `POST /trips/{id}/cancel` | Cancel | Organiser |
+| `DELETE /trips/{id}/members/{user_id}` | Remove someone, who then can't rejoin | Organiser |
+| `POST /trips/{id}/leave` | Leave | Members, not the organiser |
+| `PUT /trips/{id}/my-ride` | Choose a vehicle and seats to offer, or become a passenger | Members |
+| `PUT`, `DELETE /trips/{id}/my-seat` | Take or give up a free seat | Passengers |
+| `DELETE /trips/{id}/my-passengers/{user_id}` | Free a seat in my vehicle | Riders |
+
+A bike can offer 1 seat and a car up to 4, so 5 people including the driver.
+
+Each member's `ride_status` is `solo`, `seats_free`, `seats_full`, `passenger` or `needs_seat`.
+
 ## Test
 
 ```powershell

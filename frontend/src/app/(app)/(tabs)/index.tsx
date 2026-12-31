@@ -1,20 +1,17 @@
-import { Stack, router } from 'expo-router';
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/button';
 import { LoadState } from '@/components/load-state';
 import { StatusBadge } from '@/components/status-badge';
 import { describeService, formatKm } from '@/format';
 import { updateReminders } from '@/reminders';
-import { useSession } from '@/session';
 import { colors } from '@/theme';
 import { useLoad } from '@/use-load';
 import { listVehicles, type Vehicle } from '@/vehicles';
 
 export default function VehiclesScreen() {
-  const { logOut } = useSession();
   const { data: vehicles, error, reload } = useLoad(listVehicles);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -29,16 +26,7 @@ export default function VehiclesScreen() {
   }
 
   return (
-    <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.screen}>
-      <Stack.Screen
-        options={{
-          headerRight: () => (
-            <Pressable accessibilityRole="button" onPress={logOut} hitSlop={12}>
-              <Text style={styles.logOut}>Log out</Text>
-            </Pressable>
-          ),
-        }}
-      />
+    <View style={styles.screen}>
       {vehicles ? (
         <>
           {error && <Text style={styles.error}>{error}</Text>}
@@ -61,7 +49,7 @@ export default function VehiclesScreen() {
       ) : (
         <LoadState error={error} onRetry={reload} />
       )}
-    </SafeAreaView>
+    </View>
   );
 }
 
@@ -85,7 +73,6 @@ function VehicleCard({ vehicle }: { vehicle: Vehicle }) {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
-  logOut: { fontSize: 16, fontWeight: '500', color: colors.primary },
   error: { paddingHorizontal: 20, paddingTop: 12, fontSize: 15, color: colors.error },
   list: { flexGrow: 1, padding: 20, gap: 12 },
   empty: { marginTop: 60, fontSize: 17, textAlign: 'center', color: colors.mutedText },

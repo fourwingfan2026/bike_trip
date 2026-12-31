@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.database import create_tables
-from app.routers import auth, vehicles
+from app.routers import auth, trips, vehicles
 
 
 @asynccontextmanager
@@ -18,6 +18,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(title="Bike Trip API", version="0.1.0", lifespan=lifespan)
 app.include_router(auth.router)
 app.include_router(vehicles.router)
+app.include_router(trips.router)
 
 
 @app.exception_handler(RequestValidationError)
